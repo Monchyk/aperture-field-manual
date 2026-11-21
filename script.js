@@ -6,7 +6,7 @@
 
 // ============================================
 // SECTION 1 — PERLIN NOISE (2D, simplified)
-// Used by the EmotionHue page's #noise-canvas.
+// Used by the EmotionHue page's #hue-canvas (initHueConsole).
 // Dormant on every other page.
 // ============================================
 const perm = new Uint8Array(512);
@@ -46,91 +46,6 @@ function fbm(x, y, octaves) {
     freq *= 2;
   }
   return val;
-}
-
-// ============================================
-// SECTION 2 — NOISE CANVAS (EmotionHue page)
-// Gated: only runs if #noise-canvas exists.
-// ============================================
-function initNoiseCanvas() {
-  const canvas = document.getElementById('noise-canvas');
-  if (!canvas) return;
-
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  const lightPositions = [0.15, 0.3, 0.5, 0.7, 0.85];
-  const lightColors = ['#f59e0b', '#ea580c', '#dc2626', '#f59e0b', '#ea580c'];
-
-  let t = 0;
-
-  function drawFrame() {
-    ctx.fillStyle = '#2a2a2e';
-    ctx.fillRect(0, 0, W, H);
-
-    for (let x = 0; x < W; x++) {
-      const nx = x / W * 4 + t * 0.3;
-      const val = (fbm(nx, t * 0.1, 4) + 0.5);
-      const clamped = Math.max(0, Math.min(1, val));
-      const r = Math.floor(245 * clamped);
-      const g = Math.floor(158 * clamped * 0.7);
-      const b = Math.floor(11 * clamped * 0.3);
-      ctx.fillStyle = `rgb(${r},${g},${b})`;
-      ctx.fillRect(x, 60, 1, 60);
-    }
-
-    ctx.fillStyle = '#9ca3af';
-    ctx.font = '10px "Share Tech Mono", monospace';
-    ctx.fillText('NOISE FIELD →', 10, 50);
-    ctx.fillText('TIME →', W - 60, 50);
-
-    lightPositions.forEach((pos, i) => {
-      const x = pos * W;
-      const nx = pos * 4 + t * 0.3;
-      const val = (fbm(nx, t * 0.1, 4) + 0.5);
-      const clamped = Math.max(0, Math.min(1, val));
-
-      ctx.strokeStyle = '#f5f0e8';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([2, 3]);
-      ctx.beginPath();
-      ctx.moveTo(x, 20);
-      ctx.lineTo(x, 60);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.beginPath();
-      ctx.arc(x, 15, 8 + clamped * 6, 0, Math.PI * 2);
-      ctx.fillStyle = lightColors[i];
-      ctx.globalAlpha = 0.2 + clamped * 0.8;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-
-      ctx.beginPath();
-      ctx.arc(x, 15, 5, 0, Math.PI * 2);
-      ctx.fillStyle = lightColors[i];
-      ctx.globalAlpha = 0.5 + clamped * 0.5;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-
-      ctx.fillStyle = '#f5f0e8';
-      ctx.font = '9px "Share Tech Mono", monospace';
-      ctx.fillText(`L${i + 1}: ${(clamped * 100).toFixed(0)}%`, x - 18, H - 10);
-
-      ctx.beginPath();
-      ctx.arc(x, 90, 3, 0, Math.PI * 2);
-      ctx.fillStyle = '#f5f0e8';
-      ctx.fill();
-    });
-
-    ctx.fillStyle = '#9ca3af';
-    ctx.font = '9px "Share Tech Mono", monospace';
-    ctx.fillText('← PHYSICAL POSITION →', W / 2 - 60, H - 25);
-
-    t += 0.015;
-    requestAnimationFrame(drawFrame);
-  }
-
-  drawFrame();
 }
 
 // ============================================
@@ -2060,7 +1975,6 @@ function initPages() {
   initGearSwitcher();      // gates on #gear-switcher
   initPhilosophyRadial();  // gates on #philosophy-radial
   initHueConsole();        // gates on #hue-canvas
-  initNoiseCanvas();       // gates on #noise-canvas
   initLsfAuditDemo();      // gates on #lsf-audit-demo
   initLvContextWeb();      // gates on #lv-context-web
   initLvConstellation();   // gates on #lv-constellation

@@ -101,8 +101,7 @@ files in `pages/` use `../`. Get it wrong → Pages 404s silently.
 - **Interactive CSS:** `.bp-*` (battery), `.gear-demo`/`.gear-btn`/`.gear-level`, `.radial-node`/`.rn-line`/`.rn-dot`/`.rn-text`(+`.sealed`), `#hue-canvas`/`.hue-btn`/`.hue-group`/`#hue-energy`
 
 ### `script.js` = one file, page-detect pattern
-Structure: Perlin/fBm (shared) → `initNoiseCanvas` (dead code now — gates `#noise-canvas`,
-which no page has) → **global** `initAccordions`/`initRedacted`/`initLocked` (run everywhere)
+Structure: Perlin/fBm (shared, used by `initHueConsole`) → **global** `initAccordions`/`initRedacted`/`initLocked` (run everywhere)
 → **page-specific** init functions, each early-returns if its gate element is absent →
 `boot()` calls the globals + `initPages()`, and `initPages()` calls every page-specific fn.
 
@@ -190,7 +189,8 @@ write.** A tech brother will diff your claims against the code.
   leans on prose/accordions/tables. **LSF is the page to fix this** — it should be the most
   diagram-dense chamber (ER diagram + audit-flow diagram, hand-drawn-style SVG).
 - **LOW —** gear-switcher "cumulative reveal" reads as 4 stacked takes, not one answer
-  deepening; "35 layers" is really ~32 counted; `initNoiseCanvas` is dead code (~70 lines);
+  deepening; "35 layers" is really ~32 counted; ~~`initNoiseCanvas` dead code~~ (removed
+  2026-11-22 with its `#noise-canvas` CSS rule; Perlin/fBm kept for the Hue console);
   mobile unverified on a real narrow viewport; battery cells lack grouped a11y labels.
 
 ---
