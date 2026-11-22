@@ -420,9 +420,14 @@ function initGovernorBattery() {
   const rows = form.querySelectorAll('.bp-row');
   rows.forEach(row => {
     row.querySelectorAll('.bp-cell').forEach(cell => {
+      cell.setAttribute('aria-pressed', 'false');
       cell.addEventListener('click', () => {
-        row.querySelectorAll('.bp-cell').forEach(c => c.classList.remove('selected'));
+        row.querySelectorAll('.bp-cell').forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
         cell.classList.add('selected');
+        cell.setAttribute('aria-pressed', 'true');
         row.dataset.score = cell.dataset.score;
       });
     });

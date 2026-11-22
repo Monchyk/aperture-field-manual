@@ -191,7 +191,8 @@ write.** A tech brother will diff your claims against the code.
 - **LOW —** gear-switcher "cumulative reveal" reads as 4 stacked takes, not one answer
   deepening; "35 layers" is really ~32 counted; ~~`initNoiseCanvas` dead code~~ (removed
   2026-11-22 with its `#noise-canvas` CSS rule; Perlin/fBm kept for the Hue console);
-  mobile unverified on a real narrow viewport; battery cells lack grouped a11y labels.
+  mobile unverified on a real narrow viewport; ~~battery cells lack grouped a11y labels~~ (fixed
+  2026-11-22: sample cells `role="img"`+label, pre-flight scales `role="group"`, `aria-pressed`, live verdict).
 
 ---
 
