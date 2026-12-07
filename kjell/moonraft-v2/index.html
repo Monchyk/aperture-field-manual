@@ -32,7 +32,6 @@
   h1 { font-size: 15px; margin: 10px 0 2px; font-weight: 600; }
   .by { color: var(--dim); margin: 0 0 8px; }
   .by a { color: var(--dim); }
-  #back { display: inline-block; color: var(--dim); text-decoration: none; padding: 8px 0; }
   .sec { color: var(--dim); text-transform: uppercase; letter-spacing: .06em; font-size: 10px; margin: 10px 0 2px; border-top: 1px solid var(--line); padding-top: 6px; }
   label { display: flex; justify-content: space-between; margin-top: 4px; }
   label span:last-child { color: var(--dim); font-variant-numeric: tabular-nums; }
@@ -51,7 +50,6 @@
 <div id="stage"><canvas id="c"></canvas></div>
 <button id="menu" aria-label="Menu" aria-controls="ui" aria-expanded="false"><span></span><span></span><span></span></button>
 <div id="ui" aria-hidden="true">
-  <a id="back" href="../">&larr; all work</a>
   <h1>Moon Raft v2</h1>
   <p class="by">by Kjell · your changes stay on this device</p>
 
@@ -472,5 +470,6 @@ async function main() {
 }
 main().catch(e => { msg("error: " + e.message); console.error(e); });
 </script>
+<script src="../back.js" defer></script>
 </body>
 </html>
