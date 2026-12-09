@@ -1,8 +1,8 @@
 # Aperture Field Manual — Build Handoff
 
 **Purpose:** everything a fresh session needs to continue this zine without re-deriving
-context. Read this first. It is the door-open artifact. Last updated after building the
-foundation + 5 chambers + 4 interactives + an honest-audit correction pass.
+context. Read this first. It is the door-open artifact. Last updated 2026-12-09 (burn run: §2 table
+refreshed to 13/13, mobile audit, stale gear refs repointed — see §10 top block).
 
 ---
 
@@ -22,41 +22,51 @@ architecture, EF Core, DB design, and the meta-layer. Navigable so people skip t
 bible for unbuilt chambers — but **its source-file paths are partly stale** (see §7).
 
 **Repo:** `C:\Users\klaas\Documents\Coding\Personal Projects\Repositories\aperture-field-manual\`
-Not on GitHub yet. `gh` is sandboxed here — Klaas creates the repo manually, then push +
-enable Pages (root). Deploys to `https://<user>.github.io/aperture-field-manual/`.
+Remote: `github.com/Monchyk/aperture-field-manual` (exists; `main` tracks `origin/main`).
+Deploys via `.github/workflows/deploy.yml` on push to `main`, custom domain `klaasm.be` (CNAME).
+_(Older text here said "not on GitHub yet" — stale since the repo was created.)_
 
 ---
 
 ## 2. Current state
 
-**Built & live (9 of 12 chambers):**
+**Built & live (13 of 13 chambers; table refreshed 2026-12-09):**
 
 | # | File | Chamber | Interactive |
 |---|------|---------|-------------|
 | 00 | `index.html` | Facility Directory (card grid) | — |
-| 01 | `pages/governor.html` | The Governor | ✅ battery pre-flight form |
-| 02 | `pages/gears.html` | The Gear System | ✅ gear-verbosity switcher |
+| 01 | `pages/governor.html` | The Governor | ✅ battery pre-flight form (`#governor-battery-form`) — gate retired, advisory |
+| 02 | `pages/gears.html` | The Gear System | ✅ gear-verbosity switcher (`#gear-switcher`) — SUPERSEDED period piece, do not retro-edit |
 | 03 | `pages/workshop.html` | The Workshop | (accordions) |
-| 04 | `pages/emotionhue.html` | EmotionHue | ✅ light-room console |
+| 04 | `pages/emotionhue.html` | EmotionHue | ✅ light-room console (`#hue-canvas`) |
 | 05 | `pages/letssavefood.html` | Let's Save Food | ✅ audit-trail generator (`#lsf-audit-demo`) |
-| 06 | `pages/schrutelibrary.html` | The Schrute Memorial Library | ✅ Charity Poker book (`#poker-book`) — charity picker → 6-Chapter simulated poker night → pot reveal |
-| 08 | `pages/livingvault.html` | The Living Vault | ✅ TWO graphs: curated `#lv-context-web` + community `#lv-constellation` (real graph.json) + Mermaid (CDN, this page only) + verbatim graphify CLI output + **the Point of Origin dial** (see §11) |
-| 10 | `pages/miscwing.html` | The Misc Wing | ✅ Schematics Lab (`#schem-app`) — draggable ER explorer, live DDL/Mermaid output, 3 spy flies |
-| 11 | `pages/philosophy.html` | The Prime Directive | ✅ radial convergence map |
+| 06 | `pages/schrutelibrary.html` | The Schrute Memorial Library | ✅ Charity Poker book (`#poker-book`) |
+| 07 | `pages/graveyard.html` | The Graveyard | ✅ three-generation timeline (`#graveyard-timeline`) — scope shrinks, shipped grows |
+| 08 | `pages/livingvault.html` | The Living Vault | ✅ `#lv-context-web` + `#lv-constellation` + Mermaid (CDN, this page only) + Point of Origin dial (§11) |
+| 09 | `pages/hardware.html` | The Hardware | ✅ 8 GB VRAM allocator (`#hardware-vram`) — concurrent OOMs, sequential fits |
+| 10 | `pages/miscwing.html` | The Misc Wing | ✅ Schematics Lab (`#schem-app`) + spy flies |
+| 11 | `pages/philosophy.html` | The Prime Directive | ✅ radial convergence map (`#philosophy-radial`, 12 nodes by design) |
+| 12 | `pages/collab.html` | Collaboration Protocol | ✅ joint-operations authorization form (`#collab-auth`) |
+| 13 | `pages/calibration.html` | The Calibration Lab (appendix) | ✅ wiring test (`#calib-wiring`) + four-run selector (`#calib-runs`) |
 | — | `style.css`, `script.js` | shared infra | — |
 | — | `README.md`, `HANDOFF.md` | docs | — |
 
-**Sealed (locked cards on index, not built):** 07 Graveyard · 09 Hardware · 12 Collaboration.
+**Nothing sealed.** Side pages in the same repo, outside the chamber chain (not part of the zine
+narrative): `cat/` (Spiral Cat), `cat2/` (Spiral Tiles), `kjell/` (Kjell gallery: Moon Raft,
+Poncho), `synapse/` (Deep House wiring network demo).
+
+**⚠ Deploy note:** `.github/workflows/deploy.yml` publishes on every push to `main` (CNAME
+`klaasm.be`). Committing locally is safe; **pushing = publishing.**
 
 > **Coordination note, resolved:** the earlier note here flagged Chamber 06 vs. 10 as
 > candidate homes for the Schematics Lab. 06 went to Charity Poker; **the Schematics Lab
 > is built as Chamber 10 (Misc Wing)**, per the note's own recommendation. Both are now live.
 
-**Linear read order:** index(00) → governor(01) → gears(02) → workshop(03) →
-emotionhue(04) → letssavefood(05) → schrutelibrary(06) → livingvault(08) → miscwing(10) →
-philosophy(11) → **[09 Hardware, 12 Collab — sealed]**. The chain skips sealed chambers:
-LSF(05)→Schrute(06)→LivingVault(08)→MiscWing(10)→Philosophy(11). Philosophy is the
-convergence endpoint every page links back toward.
+**Linear read order (verified 2026-12-09, nav-next + footer prev/next consistent):**
+governor(01) → gears(02) → workshop(03) → emotionhue(04) → letssavefood(05) →
+schrutelibrary(06) → graveyard(07) → livingvault(08) → hardware(09) → miscwing(10) →
+philosophy(11) → collab(12) → calibration(13) → index. Philosophy is still the thematic
+convergence point (the radial), but no longer the end of the chain.
 
 **⚠ New dependency (scoped):** `livingvault.html` is the FIRST page to load an external library —
 Mermaid.js from `cdn.jsdelivr.net/npm/mermaid@11` via a `<script type="module">` at page end,
@@ -191,7 +201,10 @@ write.** A tech brother will diff your claims against the code.
 - **LOW —** gear-switcher "cumulative reveal" reads as 4 stacked takes, not one answer
   deepening; "35 layers" is really ~32 counted; ~~`initNoiseCanvas` dead code~~ (removed
   2026-11-22 with its `#noise-canvas` CSS rule; Perlin/fBm kept for the Hue console);
-  mobile unverified on a real narrow viewport; ~~battery cells lack grouped a11y labels~~ (fixed
+  mobile: headless 375px pass done 2026-12-09 (all 14 pages: 0 horizontal overflow, 0 JS
+  errors; all 11 interactives render within 335px) — still unverified on a real phone, and
+  `#lv-context-web` labels are tiny (~5px) at 375px (SVG scales down; needs a design call);
+  convergence-footer liturgy: re-checked 2026-12-09, footers are now varied per page; ~~battery cells lack grouped a11y labels~~ (fixed
   2026-11-22: sample cells `role="img"`+label, pre-flight scales `role="group"`, `aria-pressed`, live verdict).
 
 ---
@@ -250,6 +263,14 @@ headless checks can't confirm accordions expand, canvases animate, or mobile lay
 ---
 
 ## 10. Quick status line for the next session
+
+> **2026-12-09 burn run (unattended, local commits only, not pushed):** 13/13 still live; this
+> was finishing work, not new chambers. (1) Index card 02 + governor footer described the
+> four-gear engine as current → now say "since superseded" and link Chamber 13. (2) §1/§2/read
+> order refreshed (table had been stale since 9/12). (3) Headless mobile audit at 375px via
+> Python Playwright + installed Chrome: clean, one design note (§7). See
+> `BURN-REPORT-2026-12-09.md`. **Next candidates:** real-phone pass; `#lv-context-web` mobile
+> legibility; GLaDOS count is now ~18 site-wide (governor has 4 — the densest page).
 
 > **⚠ THIS FILE'S §2 TABLE IS STALE — read this block first.** Since it was written, the facility
 > was completed (Graveyard 07, Hardware 09, Collab 12 all built — commit `1e2444f`) and then a

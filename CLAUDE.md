@@ -32,16 +32,17 @@ Deploy: from branch (main, / root) — no Actions workflow needed
 
 ## Active phase
 
-Current phase: Phase 4 (Graveyard + Hardware) — Phase 3 complete
-8 of 12 chambers operational. 4 sealed.
+Current phase: complete — 13/13 chambers operational, nothing sealed (2026-12-09).
+Remaining work is depth (HANDOFF.md §7 audit + §10), not breadth.
 
 Checklist state:
 - [x] Phase 1: Shared CSS/JS + Index + Philosophy + Governor
 - [x] Phase 2: Gear System + Workshop + EmotionHue
 - [x] Phase 3: Let's Save Food + Living Vault
 - [x] Schrute Library (Charity Poker book) — landed ahead of schedule, out of order
-- [ ] Phase 4: Graveyard + Hardware
-- [ ] Phase 5: Misc Wing + Collaboration Protocol
+- [x] Phase 4: Graveyard + Hardware
+- [x] Phase 5: Misc Wing + Collaboration Protocol
+- [x] Chamber 13 Calibration Lab (appendix, 2026-08-06)
 - [ ] Phase 6: Cross-linking pass + voice consistency
 
 ## Notes

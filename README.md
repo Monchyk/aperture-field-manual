@@ -8,11 +8,11 @@ governor), motivated by Cave Johnson (the grit).
 Second in a series. The first — the **[Aperture Forest Operations Manual](https://monchyk.github.io/burn-lights/)**
 (burn-lights) — proved the format. This one is broader, deeper, and indexed for navigation.
 
-**Live:** `https://<user>.github.io/aperture-field-manual/` _(pending repo creation + GitHub Pages)_
+**Live:** deployed from `main` by `.github/workflows/deploy.yml` (custom domain in `CNAME`).
 
 ---
 
-## Status — Phases 1–3 (partial)
+## Status — complete (13/13 chambers live)
 
 Built (13 chambers live):
 
@@ -23,7 +23,10 @@ Built (13 chambers live):
 - `pages/emotionhue.html` — **EmotionHue**: light engine + **interactive customisation console**
 - `pages/letssavefood.html` — **Let's Save Food**: .NET/EF Core food-bank engine + **interactive audit-trail generator**
 - `pages/schrutelibrary.html` — **The Schrute Memorial Library**: an over-engineered class hierarchy (LibraryItem > Shelf > Book > Chapter > Page > Note) that turns out to be load-bearing + **interactive Charity Poker book** — pick a real effective-giving cause, watch a simulated poker night, see the pot split 60/25/15
+- `pages/graveyard.html` — **The Graveyard** (07): three generations of a pipeline + **interactive timeline** (scope shrinks, shipped grows)
 - `pages/livingvault.html` — **The Living Vault**: zero-quota self-monitoring pipeline, Mermaid flow diagrams + **two interactive graphs** (a curated "process spine" and a colour-by-community "constellation", both from real graph.json) + verbatim `graphify explain`/`path` output
+- `pages/hardware.html` — **The Hardware** (09): one 8 GB card + **interactive VRAM allocator** (concurrent loads OOM, sequential fits)
+- `pages/collab.html` — **Collaboration Protocol** (12): **joint-operations authorization form**
 - `pages/calibration.html` — **The Calibration Lab** (13): the facility measures its own instruments. Interactive **wiring test** (turn the retired gear dial, watch the model lamp stay dead while the behaviour lamp moves) + a **four-run selector** for the stress-test series. Documents the gear→model null result, the prose-binds finding, the collapse to tier/effort/max_parallel, and a rejected rule that regrew across 7 documents
 - `pages/miscwing.html` — **The Misc Wing**: auxiliary test chambers, starting with a **draggable ER/schema explorer** (drag entities, toggle visibility, cycle cardinality) + live DDL/Mermaid output + copy-to-clipboard, patrolled by three animated spy flies
 - `pages/philosophy.html` — **The Prime Directive**: the one rule + **interactive radial map**
