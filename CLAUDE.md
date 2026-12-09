@@ -28,7 +28,7 @@ Framework: None (plain static site)
 Key dependencies: Google Fonts (Share Tech Mono, Barlow, Barlow Condensed), Mermaid.js CDN (livingvault.html only)
 Test runner: Browser (manual) + tag-balance/link-check scripts (see HANDOFF.md §9)
 Hosting: GitHub Pages, custom domain klaasm.be
-Deploy: from branch (main, / root) — no Actions workflow needed
+Deploy: GitHub Actions `.github/workflows/deploy.yml` — every push to main uploads the WHOLE repo root to Pages (so never commit private notes here)
 
 ## Active phase
 

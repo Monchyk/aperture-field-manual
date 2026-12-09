@@ -268,11 +268,11 @@ headless checks can't confirm accordions expand, canvases animate, or mobile lay
 > was finishing work, not new chambers. (1) Index card 02 + governor footer described the
 > four-gear engine as current → now say "since superseded" and link Chamber 13. (2) §1/§2/read
 > order refreshed (table had been stale since 9/12). (3) Headless mobile audit at 375px via
-> Python Playwright + installed Chrome: clean, one design note (§7). See
-> `BURN-REPORT-2026-12-09.md`. **Next candidates:** real-phone pass; `#lv-context-web` mobile
+> Python Playwright + installed Chrome: clean, one design note (§7). Burn report kept
+> privately (not in this public repo). **Next candidates:** real-phone pass; `#lv-context-web` mobile
 > legibility; GLaDOS count is now ~18 site-wide (governor has 4 — the densest page).
 
-> **⚠ THIS FILE'S §2 TABLE IS STALE — read this block first.** Since it was written, the facility
+> **(Historical note — §2 table refreshed 2026-12-09.)** Since it was written, the facility
 > was completed (Graveyard 07, Hardware 09, Collab 12 all built — commit `1e2444f`) and then a
 > **13th chamber was appended: `pages/calibration.html` — The Calibration Lab** (2026-08-06).
 > **13/13 live, nothing sealed.**
