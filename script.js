@@ -448,18 +448,18 @@ function initGovernorBattery() {
     });
     let html;
     if (missing) {
-      html = '<strong>Incomplete pre-flight.</strong> Four batteries. Rate all of them. I do not proceed on partial data — that is the entire point of me.';
+      html = '<strong>Incomplete pre-flight.</strong> Four batteries. Rate all of them. A journal with gaps is a worse journal — that is the entire point of me.';
     } else {
       const entries = Object.entries(scores);
       const low = entries.filter(([, v]) => v <= 2).sort((a, b) => a[1] - b[1]);
       const allFive = entries.every(([, v]) => v === 5);
       if (low.length) {
         const [name, val] = low[0];
-        html = `<strong>${name} reads ${val}. Below the floor.</strong> Test postponed — today is planning-only or rest, not execution. ${rx[name]} Recovery is the only experiment authorised today.`;
+        html = `<strong>${name} reads ${val}. Low — logged, not a gate.</strong> Nothing is blocked. If you want, run it as "you rest, I run it" — a more autonomous session. ${rx[name]} Your call.`;
       } else if (allFive) {
-        html = '<strong>All four batteries at maximum.</strong> Statistically improbable, and I have logged the possibility that you are lying to a form. But the gate is open. Proceed.';
+        html = '<strong>All four batteries at maximum.</strong> Statistically improbable, and I have logged the possibility that you are lying to a form. Logged. Proceed.';
       } else {
-        html = '<strong>All batteries at or above 3. Chamber open for execution.</strong> Proceed — but anything reading exactly 3 is a warning light, not a green one. Flag it, and stop at the first real sign of drain.';
+        html = '<strong>All batteries at or above 3. Logged.</strong> Proceed — but anything reading exactly 3 is a warning light, not a green one. Flag it, and stop at the first real sign of drain.';
       }
     }
     verdict.innerHTML = html + '<span class="quote-attribution">— GLaDOS, reading your pre-flight</span>';

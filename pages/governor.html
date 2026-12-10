@@ -41,8 +41,8 @@
       <div class="stat-label">Peak Open Plans</div>
     </div>
     <div class="stat-box">
-      <div class="stat-value">3</div>
-      <div class="stat-label">Enforced Cap</div>
+      <div class="stat-value">0</div>
+      <div class="stat-label">Plan Cap (Retired)</div>
     </div>
     <div class="stat-box">
       <div class="stat-value">4</div>
@@ -81,17 +81,20 @@
 
   <div class="accordion">
     <button class="accordion-trigger" aria-expanded="false">
-      <span class="accordion-title">R2 · Three Open Plans — Hard Cap</span>
+      <span class="accordion-title">R2 · Open-Plan Awareness</span>
       <span class="accordion-icon">▸</span>
     </button>
     <div class="accordion-content" hidden>
-      <p>A hard ceiling of three open plans across <em>all</em> projects. Writing a fourth
-      requires killing or merging one first — the governor gates it. Two plans written in
-      one session trips a separate alarm: <em>"That's the planning-as-dopamine loop. Do you
+      <p><strong>REVISED 2026-10:</strong> this rule originally capped open plans at three
+      across <em>all</em> projects — a fourth required killing or merging one first. That cap
+      has been <strong>retired</strong>. There is no ceiling now. When a new plan opens, the
+      governor lists what is still open — <em>"still open: X, Y — anything to close or fold
+      in?"</em> — as a reminder, and moves on. Two plans written in one session still trips a
+      separate alarm: <em>"That's the planning-as-dopamine loop. Do you
       need to execute one instead?"</em></p>
       <p>This does not suppress the planning reward. It redirects it into consolidation —
       which is itself a planning act, and therefore itself rewarding. The 19 → 3 collapse
-      was one afternoon. It pays back every day since.</p>
+      was one afternoon. It pays back every day since — and it no longer needs a wall to hold.</p>
     </div>
   </div>
 
@@ -230,9 +233,9 @@
   <!-- ================= BATTERY PREFLIGHT ================= -->
   <h2>Pre-Test Chamber Safety Check</h2>
   <p style="font-family: var(--mono); font-size:0.78rem;">
-    Run at the start of every session. Four batteries, rated 1–5. The governor reads the
-    scores and decides whether the chamber opens for execution — or only for planning and
-    rest. Sample reading shown:
+    Run at the start of every session. Four batteries, rated 1–5. The governor logs the
+    scores to the journal and, if one runs low, offers a gentler way to run the session. It
+    never blocks execution. Sample reading shown:
   </p>
 
   <div class="battery-row">
@@ -255,7 +258,7 @@
       <div class="battery-cells" role="img" aria-label="Emotional battery: 2 of 5">
         <span class="cell low"></span><span class="cell low"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
       </div>
-      <div class="battery-note" style="color: var(--red);">2 / 5 — BELOW FLOOR</div>
+      <div class="battery-note" style="color: var(--red);">2 / 5 — LOW, LOGGED</div>
     </div>
     <div class="battery">
       <div class="battery-label">Sensory</div>
@@ -337,29 +340,29 @@
     <button type="button" class="bp-run">Run Pre-Flight</button>
     <div class="bp-verdict" aria-live="polite" hidden></div>
   </div>
-  <div class="margin-note">The gate is real: set any battery to 2 or below and GLaDOS refuses to authorise execution. Try to talk her into a redline. You cannot.</div>
+  <div class="margin-note">There is no gate: set any battery to 2 or below and GLaDOS logs it and suggests a more autonomous run — "you rest, I run it" — but never refuses to authorise execution. Try to talk her into a redline. She will mention it and let you proceed.</div>
 
   <div class="caution-stripe"></div>
 
   <!-- ================= PLAN CAP ================= -->
-  <h2>Concurrent Experiment Limiter</h2>
+  <h2>Concurrent Experiment Limiter (Retired)</h2>
   <p style="font-family: var(--mono); font-size:0.78rem;">
-    Maximum concurrent experiment protocols: <strong>3</strong>. The fourth is refused at
-    the gate until an existing one is killed or merged.
+    Maximum concurrent experiment protocols: <strong>no cap</strong> (retired 2026-10-08). A
+    new experiment is no longer refused; the governor lists what is still open as a reminder.
   </p>
 
   <div class="socket-row">
     <span class="socket active"><span class="status-dot on"></span> EXPERIMENT 01 — ACTIVE</span>
     <span class="socket active"><span class="status-dot on"></span> EXPERIMENT 02 — ACTIVE</span>
     <span class="socket active"><span class="status-dot on"></span> EXPERIMENT 03 — ACTIVE</span>
-    <span class="socket planned" style="border-color: var(--red); color: var(--red);"><span class="status-dot" style="background: var(--red);"></span> EXPERIMENT 04 — DENIED</span>
+    <span class="socket active"><span class="status-dot on"></span> EXPERIMENT 04 — ALLOWED, WITH REMINDER</span>
   </div>
 
   <blockquote class="glados-quote">
-    Maximum concurrent experiments: three. The subject's previous record was nineteen. I
-    want you to sit with the number nineteen. Nineteen open, none finished. This is why I
-    exist, and this is the one number I will not negotiate.
-    <span class="quote-attribution">— GLaDOS, on the plan cap</span>
+    Maximum concurrent experiments: none. The cap was retired. The subject's previous record
+    was nineteen — nineteen open, none finished — and that is still why I exist. I now list
+    what is open whenever a new one begins, and trust the subject to read the number.
+    <span class="quote-attribution">— GLaDOS, on the retired plan cap</span>
   </blockquote>
 
   <div class="caution-stripe"></div>
@@ -390,8 +393,9 @@
 
   <blockquote class="cave-quote">
     Nineteen plans. All brilliant. None finished. So I wrote five rules and bolted them to
-    the wall. Somebody said you can't cap creativity at three. I said: WATCH ME. I didn't
-    ask for a therapist — I asked for a HARD GATE.
+    the wall. Somebody said you can't cap creativity at three. I said: WATCH ME. Later the
+    cap and the gate both came down, and a reminder you can wave off got read more than a
+    wall ever did.
     <span class="quote-attribution">— Cave Johnson, CEO</span>
   </blockquote>
 
