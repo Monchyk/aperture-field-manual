@@ -53,3 +53,5 @@ Checklist state:
 # One script.js with page-detection pattern (element ID gates)
 # Relative paths: root = ./style.css, pages/ = ../style.css (the #1 footgun)
 # GLaDOS quote fatigue — keep new pages quote-light, engineering-heavy
+
+- Kjell pieces (`kjell/`): printed dots are OFF by default. Any dots slider starts at 0, previews and thumbs are rendered without dots. Applies to new pieces too; source projects may still default to 100, so set it when copying in. (K. 2026-12-23)

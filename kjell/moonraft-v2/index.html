@@ -107,8 +107,8 @@ const DATA = {"size": [2088, 2196], "params": {"loop_seconds": 10, "fps": 30, "c
 
 const KEYS = ["color", "night", "bloom", "glints", "dots", "water_amp", "ripple_shade",
               "raft_bob", "raft_roll_deg", "flag", "cloud_amp", "paper"];
-// Kjell default: graphite + alive dots. Edits persist per device in localStorage.
-const DEFAULTS = Object.assign(structuredClone(DATA.params), { color: 0, dots_alive: true, dots: 1, speed: 1 });
+// Kjell default: graphite, printed dots off (when turned up they are alive). Edits persist per device in localStorage.
+const DEFAULTS = Object.assign(structuredClone(DATA.params), { color: 0, dots_alive: true, dots: 0, speed: 1 });
 const STORE = "kjell.moonraft.v2";
 const store = {
   load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } },
@@ -116,6 +116,7 @@ const store = {
   clear() { try { localStorage.removeItem(STORE); } catch {} },
 };
 const SAVED = store.load();
+if (!SAVED.dotsOff) delete SAVED.dots;   // settings saved before dots went off by default (2026-12-23)
 const P = structuredClone(DEFAULTS);
 for (const k of [...KEYS, "speed"]) if (typeof SAVED[k] === "number") P[k] = SAVED[k];
 if (typeof SAVED.dots_alive === "boolean") P.dots_alive = SAVED.dots_alive;
@@ -123,7 +124,7 @@ let saveT;
 function persist(extra = {}) {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    const s = { ...store.load(), ...extra, dots_alive: !!P.dots_alive };
+    const s = { ...store.load(), ...extra, dotsOff: true, dots_alive: !!P.dots_alive };
     for (const k of [...KEYS, "speed"]) s[k] = P[k];
     store.save(s);
   }, 250);
