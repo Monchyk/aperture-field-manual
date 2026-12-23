@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two colours · Kjell</title>
+<link rel="icon" href="poster.jpg">
+<style>
+:root{--paper:#efeeec;--ink:#23211f;--mid:#6a6663;--line:#c9c6c2}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Georgia,'Times New Roman',serif}
+main{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:20px}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:pan-y;background:var(--paper)}
+h1{font-size:26px;font-weight:400;margin:0 0 6px}p{margin:0 0 12px;max-width:60ch}a{color:inherit}
+label{display:grid;grid-template-columns:1fr auto;margin:0 0 10px;font-size:15px}label output{color:var(--mid);font-variant-numeric:tabular-nums}
+input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--ink)}
+button{font:inherit;min-height:44px;padding:0 20px;border:1px solid var(--ink);background:none;color:inherit;cursor:pointer}button:hover{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.s{color:var(--mid);font-size:14px}
+@media(min-width:900px){main{grid-template-columns:min(calc(100vh - 32px),820px) minmax(240px,1fr);align-items:center}}
+:root{--paper:#f4ecdd;--ink:#3a1814;--mid:#7d5a50}</style></head><body><main><canvas id="c" aria-label="Animated pencil drawing: a star of woven planks with roots moving in water"></canvas>
+<section><p class="s"><a href="../">All versions</a></p><h1>Two colours</h1><p>As little as possible: one coral shape on cream, planks cut out as bare stripes. No pencil, no shading. Motion of 2.</p>
+<label for="dots">Printed dots <output id="dotsV"></output><input id="dots" type="range" min="0" max="100" value="100"></label>
+<label for="tide">Water strength <output id="tideV"></output><input id="tide" type="range" min="0" max="200" value="100"></label>
+<label for="planks">Plank movement <output id="planksV"></output><input id="planks" type="range" min="0" max="200" value="100"></label>
+<label for="speed">Speed <output id="speedV"></output><input id="speed" type="range" min="10" max="200" value="100"></label>
+<button id="play">Pause</button><p class="s" id="msg" role="status">Loading…</p><p class="s">Move the mouse or a finger over the drawing to push the water.</p></section></main>
+<script src="../drawing-2.js"></script>
+<script>const TAU_=Math.PI*2;
+
+const R={T:10,dots:.5,stiff:[8,2.6],shadow:14,fur:4,
+field(x,y,t,o){const dx=x-690,dy=y-740,r=Math.hypot(dx,dy)||1,f=TAU_*t/10-r/520,b=Math.sin(f)+.25*Math.sin(2*f),w=16*Math.sin(f+1.4);o[0]=(dx*b*46-dy*w)/r;o[1]=(dy*b*46+dx*w)/r},
+planks(p,t,q){const f=TAU_*t/10,h=Math.sin(f-p.r/520+(p.i*2.4%6.28)*.32);q[2]=.075*h*(p.len>300?.45:1);q[0]=p.ux*4*h;q[1]=p.uy*4*h}};
+Object.assign(R,{shadow:0,fur:2,post:`
+ vec4 i=texture2D(id,v);float L=lum(v),b=isBody(i),k=i.b;
+ float body=smoothstep(.35,.65,b);float wide=0.,m=0.;for(int n=0;n<8;n++){float a=float(n)*.785;vec2 e=px*vec2(cos(a),sin(a));wide+=lum(v+10.*e)/8.;m+=lum(v+2.*e)/8.;}float line=smoothstep(.10,.17,wide-(L+m)*.5);
+ float dark=step(.52,i.g);float plank=k*max(dark*(1.-line),0.);
+ float gap=k*line*(1.-dark);
+ float dots=(1.-b)*(1.-k)*smoothstep(.92,.65,L)*.8;
+ float x=clamp(body*(1.-k)+plank+gap+dots,0.,1.);
+ gl_FragColor=vec4(mix(vec3(.955,.925,.865),vec3(.86,.30,.23),x),1.);`});
+</script><script>// Shared engine. A rendition only supplies R = {T, field, ramp, planks, ...}. All motion repeats every R.T seconds.
+"use strict";
+(async()=>{
+const RT=R.ratio||1,RTs=RT.toFixed(4),TAU=Math.PI*2, W=DATA.W, $=id=>document.getElementById(id);
+const S={dots:1,tide:1,planks:1,speed:1,play:true};
+const cv=$('c'), gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+if(!gl){$('msg').textContent='This browser has no WebGL, so the animation cannot run here.';return}
+const load=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+const V=`attribute vec2 p,q;uniform vec4 xf;uniform vec2 piv;uniform float rot,ps;uniform vec3 view;varying vec2 uv;
+void main(){vec2 d=(p-piv)*xf.z;float c=cos(rot),s=sin(rot);vec2 w=piv+vec2(c*d.x-s*d.y,s*d.x+c*d.y)+xf.xy;
+uv=q/${W}.;gl_Position=vec4((w.x-view.x)*view.z/768.,-(w.y-view.y)*view.z/768./${RTs},0,1);gl_PointSize=ps;}`;
+const F=`precision highp float;varying vec2 uv;uniform sampler2D tc,tp,tm,tu,tb;uniform float mode,dots,al,shade;
+void main(){
+ if(mode<.5){gl_FragColor=vec4(texture2D(tb,uv).rgb,1.);return;}
+ if(mode<1.5){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.42,.41,.41,al*(1.-smoothstep(.22,.5,d)));return;}
+ vec3 col=mix(texture2D(tc,uv).rgb,texture2D(tp,uv).rgb,dots);
+ if(mode<2.5){vec4 m=texture2D(tm,uv);col=mix(col,texture2D(tu,fract(uv*3.125)).rgb,m.b);gl_FragColor=vec4(col*shade,m.r);return;}
+ if(mode<3.5){gl_FragColor=vec4(.1,.1,.12,texture2D(tm,uv).r*al);return;}
+ if(mode<4.5){gl_FragColor=vec4(col*shade,1.);return;}
+ if(mode<5.5){gl_FragColor=vec4(.05,.05,.07,al);return;}
+ if(mode<6.5){vec4 m=texture2D(tm,uv);gl_FragColor=vec4(1.,m.g,0.,m.r);return;}
+ gl_FragColor=vec4(shade,al,1.,1.);}`;
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,V));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,F));
+gl.bindAttribLocation(pr,0,'p');gl.bindAttribLocation(pr,1,'q');gl.linkProgram(pr);gl.useProgram(pr);
+const U={};for(const n of ['xf','view','piv','rot','ps','mode','dots','al','shade','tc','tp','tm','tu','tb'])U[n]=gl.getUniformLocation(pr,n);
+const names=['clean','page','mask','under','paper'],units=['tc','tp','tm','tu','tb'];
+(await Promise.all(names.map(n=>load(IMG[n])))).forEach((im,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+ for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ gl.uniform1i(U[units[i]],i)});
+const buf=(d,u)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,u||gl.STATIC_DRAW);return b};
+const bind=(b,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,2,gl.FLOAT,false,0,0)};
+gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);
+
+// ---- optional look: the finished picture goes through one extra colour step
+let post=null;const LOOP=R.loop||R.T;
+if(R.post){const q=gl.createProgram();gl.attachShader(q,sh(gl.VERTEX_SHADER,`attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x,${W}.-p.y)/${W}.;gl_Position=vec4(v*2.-1.,0,1);}`));
+ gl.attachShader(q,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D sc,id;uniform vec3 view;uniform float ph,seed;const float TAU=6.2831853;
+float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return noise(p)*.5+noise(p*2.03+7.)*.27+noise(p*4.1+3.)*.15+noise(p*8.3)*.08;}
+float lum(vec2 u){return dot(texture2D(sc,u).rgb,vec3(.3,.59,.11));}
+vec2 page(vec2 u){return view.xy+(vec2(u.x,1.-u.y)-.5)*vec2(1536.,1536.*${RTs})/view.z;}
+float isBody(vec4 i){return i.r*(1.-i.b);}
+void main(){vec2 P=page(v);float px=view.z/1536.;${R.post}}`));
+ gl.bindAttribLocation(q,0,'p');gl.linkProgram(q);if(!gl.getProgramParameter(q,gl.LINK_STATUS))throw gl.getProgramInfoLog(q);
+ const tx=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
+ gl.activeTexture(gl.TEXTURE5);const a=tx();gl.activeTexture(gl.TEXTURE6);const b=tx(),fb=gl.createFramebuffer();gl.useProgram(q);
+ gl.uniform1i(gl.getUniformLocation(q,'sc'),5);gl.uniform1i(gl.getUniformLocation(q,'id'),6);
+ post={q,a,b,fb,w:0,u:n=>gl.getUniformLocation(q,n)};post.uv=post.u('view');post.up=post.u('ph');post.us=post.u('seed');gl.useProgram(pr)}
+// ---- roots + fur: a net of points joined by springs
+const N=DATA.nodes,n=N.length,X=new Float32Array(n*2),R0=new Float32Array(n*2),Q=new Float32Array(n*2),Ve=new Float32Array(n*2),Pp=new Float32Array(n*2),DP=new Float32Array(DATA.dots.length*2),DI=new Float32Array(DATA.dots.length*2),
+ geo=new Float32Array(n),ramp=new Float32Array(n),om=new Float32Array(n),fur=new Float32Array(n),inv=new Float32Array(n);
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+for(let i=0;i<n;i++){const d=N[i];R0[2*i]=X[2*i]=d[0];R0[2*i+1]=X[2*i+1]=d[1];const g=geo[i]=d[2];
+ ramp[i]=ss(0,60,g)*Math.pow(Math.min(1,g/620),R.rampPow||1.1);om[i]=(R.stiff||[7,2.2])[1]+((R.stiff||[7,2.2])[0]-(R.stiff||[7,2.2])[1])*Math.exp(-g/200);
+ fur[i]=ss(6,34,d[3])*(1-ss(60,110,g));inv[i]=g<8?0:1}
+const E=[];{const at=new Map;N.forEach((d,i)=>at.set(d[0]+'_'+d[1],i));const c=DATA.cell,seen=new Set;
+ const add=(a,b,k)=>{const key=a<b?a*n+b:b*n+a;if(seen.has(key)||(!inv[a]&&!inv[b]))return;seen.add(key);E.push(a,b,k)};
+ for(const q of DATA.cells){add(q[0],q[1],.8);add(q[1],q[2],.8);add(q[2],q[3],.8);add(q[3],q[0],.8);add(q[0],q[2],.6);add(q[1],q[3],.6);
+  for(const[a,dx,dy]of[[q[0],2,0],[q[0],0,2],[q[3],2,0],[q[1],0,2]]){const b=at.get((N[a][0]+dx*c)+'_'+(N[a][1]+dy*c)),m=at.get((N[a][0]+dx/2*c)+'_'+(N[a][1]+dy/2*c));if(b!==undefined&&m!==undefined)add(a,b,.35)}}}
+const eN=E.length/3,eA=new Uint16Array(eN),eB=new Uint16Array(eN),eK=new Float32Array(eN),eL=new Float32Array(eN);
+for(let e=0;e<eN;e++){const a=eA[e]=E[3*e],b=eB[e]=E[3*e+1];eK[e]=E[3*e+2];eL[e]=Math.hypot(R0[2*a]-R0[2*b],R0[2*a+1]-R0[2*b+1])}
+const idx=new Uint16Array(DATA.cells.length*6);DATA.cells.forEach((q,i)=>idx.set([q[0],q[1],q[2],q[0],q[2],q[3]],6*i));
+const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+const bRest=buf(R0),bPos=buf(X,gl.DYNAMIC_DRAW),bQuad=buf(new Float32Array([0,0,W,0,0,W,W,W]));
+// ---- printed dots: light specks on springs, carried by the same water
+const dN=DATA.dots.length,D0=new Float32Array(DATA.dots.flat()),DX=D0.slice(),DV=new Float32Array(dN*2),bDot=buf(DX,gl.DYNAMIC_DRAW);
+// ---- planks
+const area=p=>{let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return a/2};
+function ears(p){p=p.slice();if(area(p)<0)p.reverse();const o=[];let g=0;const cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ while(p.length>3&&g++<5000){let hit=false;for(let i=0;i<p.length;i++){const a=p[(i+p.length-1)%p.length],b=p[i],c=p[(i+1)%p.length];if(cr(a,b,c)<=0)continue;
+  if(p.some(q=>q!==a&&q!==b&&q!==c&&cr(a,b,q)>=0&&cr(b,c,q)>=0&&cr(c,a,q)>=0))continue;o.push(...a,...b,...c);p.splice(i,1);hit=true;break}
+  if(!hit)p.splice(0,1)}
+ o.push(...p.flat());return new Float32Array(o)}
+const C=[690,740];
+const PL=DATA.planks.map((p,i)=>{const t=ears(p.p),b=p.box,w=b[2]-b[0],h=b[3]-b[1],dx=p.c[0]-C[0],dy=p.c[1]-C[1],r=Math.hypot(dx,dy)||1;
+ return{i,b:buf(t),k:t.length/2,cx:p.c[0],cy:p.c[1],r,ux:dx/r,uy:dy/r,vert:h>w,len:Math.max(w,h),tone:p.tone,x:0,y:0,s:0,a:0,vx:0,vy:0,vs:0,va:0}});
+// ---- pointer: push the water yourself
+const vw=[800,800,1];const ptr={x:0,y:0,vx:0,vy:0,on:0};
+const toPage=e=>{const r=cv.getBoundingClientRect();let x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;if(R.mirror){x=Math.abs(x)*2-.5;y=.5-Math.abs(y)*2}return[vw[0]+x*1536/vw[2],vw[1]+y*1536*RT/vw[2]]};
+cv.addEventListener('pointermove',e=>{const[x,y]=toPage(e);if(ptr.on){ptr.vx=ptr.vx*.6+(x-ptr.x)*.4;ptr.vy=ptr.vy*.6+(y-ptr.y)*.4}ptr.x=x;ptr.y=y;ptr.on=1});
+cv.addEventListener('pointerleave',()=>ptr.on=0);
+const o=[0,0],p4=[0,0,0,0];
+// the water is worked out on a 41 x 41 grid and read in between: same look, far less work
+const gn=41,gs=W/(gn-1),ga=new Float32Array(gn*gn*2),gb=new Float32Array(gn*gn*2);
+const fill=(f,g,t)=>{for(let j=0,k=0;j<gn;j++)for(let i=0;i<gn;i++,k+=2){f(i*gs,j*gs,t,o);g[k]=o[0];g[k+1]=o[1]}};
+const water=(g,x,y)=>{let u=x/gs,v=y/gs,i=Math.min(gn-2,u|0),j=Math.min(gn-2,v|0);u-=i;v-=j;const k=2*(j*gn+i),l=k+2*gn,a=(1-u)*(1-v),b=u*(1-v),c=(1-u)*v,d=u*v;
+ o[0]=g[k]*a+g[k+2]*b+g[l]*c+g[l+2]*d;o[1]=g[k+1]*a+g[k+3]*b+g[l+1]*c+g[l+3]*d};
+function step(dt,t){fill(R.field,ga,t);if(R.dotField)fill(R.dotField,gb,t);const gd=R.dotField?gb:ga;
+ const push=ptr.on&&Math.hypot(ptr.vx,ptr.vy)>.3;
+ for(let i=0;i<n;i++){const a=2*i;Pp[a]=X[a];Pp[a+1]=X[a+1];if(!inv[i])continue;
+  const x=R0[a],y=R0[a+1];water(ga,x,y);const w=om[i],k=w*w,z=2*(R.damp||.55)*w,g=ramp[i]*S.tide;
+  let ax=k*(o[0]*g-(X[a]-x))-z*Ve[a],ay=k*(o[1]*g-(X[a+1]-y))-z*Ve[a+1];
+  if(R.local){R.local(N[i],geo[i],t,o);ax+=k*o[0]*S.tide;ay+=k*o[1]*S.tide}
+  if(push){const dx=X[a]-ptr.x,dy=X[a+1]-ptr.y,f=Math.exp(-(dx*dx+dy*dy)/24000)*Math.min(1,geo[i]/150)*60;ax+=ptr.vx*f;ay+=ptr.vy*f}
+  Ve[a]+=ax*dt;Ve[a+1]+=ay*dt;X[a]+=Ve[a]*dt;X[a+1]+=Ve[a+1]*dt}
+ for(let it=0;it<2;it++)for(let e=0;e<eN;e++){const a=2*eA[e],b=2*eB[e],wa=inv[eA[e]],wb=inv[eB[e]],dx=X[b]-X[a],dy=X[b+1]-X[a+1],l=Math.sqrt(dx*dx+dy*dy)||1e-6,
+  c=(l-eL[e])/l*eK[e]*(R.net||.5)/(wa+wb);X[a]+=dx*c*wa;X[a+1]+=dy*c*wa;X[b]-=dx*c*wb;X[b+1]-=dy*c*wb}
+ for(let i=0;i<2*n;i++)Ve[i]=(X[i]-Pp[i])/dt;
+ DP.set(DX);const dk=R.dotK||9,dz=2*.7*Math.sqrt(dk),da=(R.dots||.5)*S.tide;
+ for(let i=0;i<dN;i++){const a=2*i,x=D0[a],y=D0[a+1];water(gd,x,y);let ax=dk*(o[0]*da-(DX[a]-x))-dz*DV[a],ay=dk*(o[1]*da-(DX[a+1]-y))-dz*DV[a+1];
+  if(push){const dx=DX[a]-ptr.x,dy=DX[a+1]-ptr.y,f=Math.exp(-(dx*dx+dy*dy)/20000)*60;ax+=ptr.vx*f;ay+=ptr.vy*f}
+  DV[a]+=ax*dt;DV[a+1]+=ay*dt;DX[a]+=DV[a]*dt;DX[a+1]+=DV[a+1]*dt}
+ const pk=R.plankK||30,pz=2*(R.plankDamp||.6)*Math.sqrt(pk);
+ for(const p of PL){p.o=[p.x,p.y,p.s,p.a];p4[0]=p4[1]=p4[2]=p4[3]=0;R.planks(p,t,p4);const m=S.planks;
+  p.vx+=(pk*(p4[0]*m-p.x)-pz*p.vx)*dt;p.vy+=(pk*(p4[1]*m-p.y)-pz*p.vy)*dt;p.vs+=(pk*(p4[2]*m-p.s)-pz*p.vs)*dt;p.va+=(pk*(p4[3]*m-p.a)-pz*p.va)*dt;
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.s+=p.vs*dt;p.a+=p.va*dt}
+ ptr.vx*=.93;ptr.vy*=.93}
+const xf=(x,y,s,a,px,py)=>{gl.uniform4f(U.xf,x,y,s,0);gl.uniform1f(U.rot,a);gl.uniform2f(U.piv,px,py)};
+let lastF=-1;
+function draw(t,m=1,force){const fr=R.fps?Math.floor(t*R.fps+1e-6):0;if(R.fps&&fr===lastF&&!force)return;lastF=fr;for(let i=0;i<2*dN;i++)DI[i]=DP[i]+(DX[i]-DP[i])*m;t-=(1-m)*H;const c_=R.cam?R.cam(t):[800,800,1];vw[2]=c_[2];const cl=(x,h)=>Math.max(h+8,Math.min(W-h-8,x));vw[0]=R.mirror?c_[0]:cl(c_[0],768/vw[2]);vw[1]=R.mirror?c_[1]:cl(c_[1],768*RT/vw[2]);gl.uniform3f(U.view,vw[0],vw[1],vw[2]);
+ gl.viewport(0,0,cv.width,cv.height);xf(0,0,1,0,0,0);gl.uniform1f(U.dots,S.dots);gl.uniform1f(U.shade,1);
+ bind(bQuad,0);bind(bQuad,1);gl.uniform1f(U.mode,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ if(S.dots>0){bind(bDot,0);gl.bufferSubData(gl.ARRAY_BUFFER,0,DI);bind(bDot,1);gl.uniform1f(U.mode,1);gl.uniform1f(U.al,S.dots*(R.dotAlpha||.85));gl.uniform1f(U.ps,(R.dotSize||6)*vw[2]*cv.width/1536);gl.drawArrays(gl.POINTS,0,dN)}
+ const f=TAU*t/R.T,fa=(R.fur===undefined?3:R.fur)*S.tide;
+ for(let i=0;i<n;i++){const a=2*i;let x=Pp[a]+(X[a]-Pp[a])*m,y=Pp[a+1]+(X[a+1]-Pp[a+1])*m;if(fur[i]>0){const d=N[i],s=Math.sin(3*f-(R0[a]-R0[a+1]*.7)/23)*.7+Math.sin(2*f+(R0[a]+R0[a+1])/37)*.6;x+=(d[6]*s-d[7]*s*.8)*fa*fur[i];y+=(d[7]*s+d[6]*s*.8)*fa*fur[i]}Q[a]=x;Q[a+1]=y}
+ bind(bPos,0);gl.bufferSubData(gl.ARRAY_BUFFER,0,Q);bind(bRest,1);
+ const h=R.shadow===undefined?9:R.shadow;
+ if(h){gl.uniform1f(U.mode,3);gl.uniform1f(U.al,.016);for(let j=0;j<6;j++){xf(h*(.4+j*.22),h*(.6+j*.3),1,0,0,0);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0)}xf(0,0,1,0,0,0)}
+ gl.uniform1f(U.mode,2);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
+ const L=(a,b)=>a+(b-a)*m,ord=PL.map(p=>{const o=p.o||[p.x,p.y,p.s,p.a];return{i:p.i,b:p.b,k:p.k,cx:p.cx,cy:p.cy,x:L(o[0],p.x),y:L(o[1],p.y),s:L(o[2],p.s),a:L(o[3],p.a)}}).sort((a,b)=>(a.s-b.s)||(a.i-b.i));
+ for(const p of ord){bind(p.b,0);bind(p.b,1);const up=Math.max(0,p.s)*140,mv=Math.min(1,Math.hypot(p.x,p.y)/8+Math.abs(p.s)*20);
+  if(mv>.02){gl.uniform1f(U.mode,5);gl.uniform1f(U.al,.055*mv);for(let j=0;j<6;j++){const q=(2+up)*(.3+j*.28);xf(p.x+q*.7,p.y+q,1+p.s,p.a,p.cx,p.cy);gl.drawArrays(gl.TRIANGLES,0,p.k)}}
+  gl.uniform1f(U.mode,4);gl.uniform1f(U.shade,1+Math.max(-.35,Math.min(.06,p.s*(p.s<0?3.5:.8))));xf(p.x,p.y,1+p.s,p.a,p.cx,p.cy);gl.drawArrays(gl.TRIANGLES,0,p.k)}
+ if(!post)return;const w=cv.width,h2=cv.height;
+ gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,post.a);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,w,h2,0);
+ gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,post.b);gl.bindFramebuffer(gl.FRAMEBUFFER,post.fb);
+ if(post.w!==w){post.w=w;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h2,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,post.b,0)}
+ gl.bindTexture(gl.TEXTURE_2D,null);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ xf(0,0,1,0,0,0);bind(bPos,0);bind(bRest,1);gl.uniform1f(U.mode,6);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
+ gl.uniform1f(U.mode,7);for(const p of ord){bind(p.b,0);bind(p.b,1);gl.uniform1f(U.shade,PL[p.i].vert?1:0);gl.uniform1f(U.al,(p.i*.618+.13)%1);xf(p.x,p.y,1+p.s,p.a,p.cx,p.cy);gl.drawArrays(gl.TRIANGLES,0,p.k)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,post.b);gl.useProgram(post.q);
+ gl.uniform3f(post.uv,vw[0],vw[1],vw[2]);gl.uniform1f(post.up,(t/LOOP)%1);gl.uniform1f(post.us,R.fps?fr%Math.round(LOOP*R.fps):0);
+ bind(bQuad,0);gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.BLEND);gl.useProgram(pr)
+}
+const H=1/30;let T=0,acc=0,last=0;
+const size=()=>{const r=cv.getBoundingClientRect(),w=Math.min(1536,Math.round(r.width*(devicePixelRatio||1)))||768;if(cv.width!==w){cv.width=w;cv.height=Math.round(w*RT);lastF=-1}};
+for(const k of['dots','tide','planks','speed']){const e=$(k),out=$(k+'V');if(R.init&&k in R.init)e.value=R.init[k];const f=()=>{S[k]=e.value/100;out.textContent=e.value+'%';if(!S.play)draw(T,1,1)};e.addEventListener('input',f);f()}
+$('play').onclick=()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play'};
+window.api={S,ptr,X,PL,DX,R0,D0,geo,run(sec){for(let i=0,k=Math.round(sec/H);i<k;i++){step(H,T);T+=H}},draw(){size();draw(T,api.m===undefined?1:api.m)},runTo(s){const g=T0+s;while(T<g-1e-6){step(H,T);T+=H}api.m=1-(T-g)/H},get T(){return T}};
+window.ready=true;$('msg').textContent='';
+if(location.hash==='#test')return;
+for(let i=0;i<150;i++){step(H,T);T+=H}
+requestAnimationFrame(function loop(now){requestAnimationFrame(loop);size();const d=Math.min(.05,(now-last)/1000||0);last=now;if(!S.play)return;acc+=d*S.speed;while(acc>=H){step(H,T);T+=H;acc-=H}draw(T,acc/H)});
+})().catch(e=>{document.getElementById('msg').textContent='Could not start: '+e});
+</script><script src="../../../back.js" defer></script></body></html>
