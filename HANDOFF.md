@@ -53,7 +53,7 @@ _(Older text here said "not on GitHub yet" — stale since the repo was created.
 
 **Nothing sealed.** Side pages in the same repo, outside the chamber chain (not part of the zine
 narrative): `cat/` (Spiral Cat), `cat2/` (Spiral Tiles), `kjell/` (Kjell gallery: Moon Raft,
-Poncho), `synapse/` (Deep House wiring network demo).
+Poncho, Night Loom), `synapse/` (Deep House wiring network demo).
 
 **⚠ Deploy note:** `.github/workflows/deploy.yml` publishes on every push to `main` (CNAME
 `klaasm.be`). Committing locally is safe; **pushing = publishing.**
