@@ -12,7 +12,7 @@
   html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.3 system-ui,sans-serif; overflow:hidden; }
   #stage { position:fixed; inset:0; display:grid; place-items:center; }
   canvas { display:block; box-shadow:0 6px 30px rgba(0,0,0,.25); touch-action:none; }
-  #ui { position:fixed; left:16px; bottom:16px; background:var(--panel); backdrop-filter:blur(8px);
+  #ui { position:fixed; z-index:2; left:16px; bottom:16px; background:var(--panel); backdrop-filter:blur(8px);
         border-radius:12px; padding:10px 12px; display:grid; gap:6px; min-width:200px; max-width:calc(100vw - 56px); }
   #ui label { display:grid; grid-template-columns:52px 1fr; align-items:center; gap:8px; color:var(--muted); }
   #ui input[type=range] { width:100%; accent-color:var(--accent); }
@@ -20,7 +20,25 @@
   #ui button { flex:1; border:0; border-radius:8px; padding:6px 8px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
   #ui button.rec { background:#c0392b; }
   #ui small { color:var(--muted); }
-  body.record #ui { display:none; }
+  /* first-touch reminder: two fingertips that pinch and turn, gone at the first touch */
+  #touchhint { position:fixed; inset:0; display:grid; place-content:center; justify-items:center; gap:18px; padding:0 24px 8vh;
+               text-align:center; color:#fff; font-size:20px; font-weight:600; text-shadow:0 1px 6px rgba(0,0,0,.6);
+               background:rgba(0,0,0,.5); pointer-events:none; opacity:0; transition:opacity .6s; }
+  #touchhint.show { opacity:1; }
+  #touchhint svg { width:120px; height:120px; overflow:visible; filter:drop-shadow(0 1px 4px rgba(0,0,0,.6)); }
+  #touchhint .turn { transform-origin:60px 60px; animation:th-turn 3.2s ease-in-out infinite; }
+  #touchhint .a { animation:th-a 3.2s ease-in-out infinite; }
+  #touchhint .b { animation:th-b 3.2s ease-in-out infinite; }
+  @keyframes th-turn { 0%,100% { transform:rotate(-25deg); } 50% { transform:rotate(35deg); } }
+  @keyframes th-a { 0%,100% { transform:translateX(8px); } 50% { transform:translateX(-12px); } }
+  @keyframes th-b { 0%,100% { transform:translateX(-8px); } 50% { transform:translateX(12px); } }
+  /* mouse: one dot dragging sideways */
+  #touchhint.mouse .b, #touchhint.mouse path { display:none; }
+  #touchhint.mouse .turn { animation:none; }
+  #touchhint.mouse .a { animation:th-drag 2.6s ease-in-out infinite; }
+  @keyframes th-drag { 0%,100% { transform:translateX(0); } 50% { transform:translateX(60px); } }
+  @media (prefers-reduced-motion: reduce) { #touchhint * { animation:none !important; } }
+  body.record #ui, body.record #touchhint { display:none; }
   body.record canvas { box-shadow:none; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -33,6 +51,17 @@
     <button id="pause">Pause</button><button id="replay">Replay</button><button id="rec" class="rec">Record 12s</button>
   </div>
   <small id="hint">Drag to orbit &middot; scroll to zoom</small>
+</div>
+<div id="touchhint">
+  <svg viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+    <g class="turn">
+      <path d="M22 34A46 46 0 0 1 60 14M98 86A46 46 0 0 1 60 106" opacity=".7"/>
+      <path d="M52 7l9 7-9 7M68 99l-9 7 9 7" opacity=".7"/>
+      <g class="a"><circle cx="30" cy="60" r="11" fill="#fff"/><circle cx="30" cy="60" r="17" opacity=".5"/></g>
+      <g class="b"><circle cx="90" cy="60" r="11" fill="#fff"/><circle cx="90" cy="60" r="17" opacity=".5"/></g>
+    </g>
+  </svg>
+  <span id="touchtext"></span>
 </div>
 <script>
 (async () => {
@@ -229,6 +258,14 @@ if (RECORD) {
 } else {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.target.set(0, 0, 0);
+  controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;   // two fingers: pinch to zoom, move together to turn
+  const touch = matchMedia('(pointer: coarse)').matches, tip = document.getElementById('touchhint');
+  tip.classList.toggle('mouse', !touch);
+  document.getElementById('touchtext').textContent = touch ? 'Use two fingers to pinch and turn' : 'Drag to turn, scroll to zoom';
+  if (touch) document.getElementById('hint').textContent = 'Two fingers: pinch and turn';
+  const tipTimer = setTimeout(() => tip.classList.add('show'), 700);
+  const hideTip = () => { clearTimeout(tipTimer); tip.classList.remove('show'); };
+  for (const ev of ['pointerdown', 'touchstart', 'wheel']) addEventListener(ev, hideTip, { passive: true, capture: true });
   controls.minDistance = 0.6; controls.maxDistance = 6;
   let paused = false, last = performance.now(), acc_t = 0;
   const $ = id => document.getElementById(id);
